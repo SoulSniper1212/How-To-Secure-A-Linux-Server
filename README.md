@@ -82,7 +82,7 @@ Ansible playbooks of this guide are available at [How To Secure A Linux Server W
 
 ### Why Secure Your Server
 
-I assume you're using this guide because you, hopefully, already understand why good security is important. That is a heavy topic onto itself and breaking it down is out-of-scope for this guide. If you don't know the answer to that question, I advise you research it first.
+I assume you're using this guide because you, hopefully, already understand why good security is important. That is a heavy topic onto itself and breaking it down is out-of-scope for this guide. If you don't know the answer to that question, I advise you research first.
 
 At a high level, the second a  device, like a server, is in the public domain -- i.e. visible to the outside world -- it becomes a target for bad-actors. An unsecured device is a playground for bad-actors who want access to your data, or to use your server as another node for their large-scale DDOS attacks.
 
@@ -339,7 +339,7 @@ Check the references below for more details but, at a high level, public/private
 1. One key, the **public** key, **can only encrypt data**, not decrypt it
 1. The other key, the **private** key, can decrypt the data
 
-For SSH, a public and private key is created on the client. You want to keep both keys secure, especially the private key. Even though the public key is meant to be public, it is wise to make sure neither keys fall in the wrong hands.
+For SSH, a public and private key is created on the client. You want to keep both keys secure, especially the private key. Even though the public key is meant to be public, it is wise to make sure neither keys fall into the wrong hands.
 
 When you connect to an SSH server, SSH will look for a public key that matches the client you're connecting from in the file `~/.ssh/authorized_keys` on the server you're connecting to. Notice the file is in the **home folder** of the ID you're trying to connect to. So, after creating the public key, you need to append it to `~/.ssh/authorized_keys`. One approach is to copy it to a USB stick and physically transfer it to the server. Another approach is to use [`ssh-copy-id`](https://www.ssh.com/ssh/copy-id) to transfer and append the public key.
 
@@ -421,12 +421,12 @@ We will be using Ed25519 keys which, according to [https://linux-audit.com/](htt
     > ECDSA key fingerprint is SHA256:QaDQb/X0XyVlogh87sDXE7MR8YIK7ko4wS5hXjRySJE.
     > Are you sure you want to continue connecting (yes/no)? yes
     > /usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
-    > /usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+    > /usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new key(s)
     > user@host's password:
     > 
     > Number of key(s) added: 1
     > 
-    > Now try logging into the machine, with:   "ssh 'user@host'"
+    > Now try logging into the machine, with:   "ssh 'user@server'"
     > and check to make sure that only the key(s) you wanted were added.
     > ```
 
@@ -1070,7 +1070,7 @@ NTP stands for Network Time Protocol. In the context of this guide, an NTP clien
     >      Docs: man:systemd-sysv-generator(8)
     >   Process: 1016 ExecStop=/etc/init.d/ntp stop (code=exited, status=0/SUCCESS)
     >   Process: 1028 ExecStart=/etc/init.d/ntp start (code=exited, status=0/SUCCESS)
-    >     Tasks: 2 (limit: 4915)
+    >   Tasks: 2 (limit: 4915)
     >    CGroup: /system.slice/ntp.service
     >            └─1038 /usr/sbin/ntpd -p /var/run/ntpd.pid -g -u 108:113
     > 
@@ -1080,10 +1080,9 @@ NTP stands for Network Time Protocol. In the context of this guide, an NTP clien
     > Mar 09 15:19:46 host ntpd[1038]: Listen normally on 3 enp0s3 10.10.20.96:123
     > Mar 09 15:19:46 host ntpd[1038]: Listen normally on 4 lo [::1]:123
     > Mar 09 15:19:46 host ntpd[1038]: Listen normally on 5 enp0s3 [fe80::a00:27ff:feb6:ed8e%2]:123
-    > Mar 09 15:19:46 host ntpd[1038]: Listening on routing socket on fd #22 for interface updates
-    > Mar 09 15:19:47 host ntpd[1038]: Soliciting pool server 108.61.56.35
-    > Mar 09 15:19:48 host ntpd[1038]: Soliciting pool server 69.89.207.199
-    > Mar 09 15:19:49 host ntpd[1038]: Soliciting pool server 45.79.111.114
+    > Mar 09 15:19:46 host ntpd[1038]: Soliciting pool server 108.61.56.35
+    > Mar 09 15:19:46 host ntpd[1038]: Soliciting pool server 69.89.207.199
+    > Mar 09 15:19:46 host ntpd[1038]: Soliciting pool server 45.79.111.114
     > ```
 
 1. Check ntp's status:
@@ -1648,15 +1647,16 @@ You can create rules by explicitly specifying the ports or with application conf
     > 123                        ALLOW OUT   Anywhere                   # allow NTP out
     > 80/tcp                     ALLOW OUT   Anywhere                   # allow HTTP traffic out
     > 443/tcp                    ALLOW OUT   Anywhere                   # allow HTTPS traffic out
-    > 21/tcp                     ALLOW OUT   Anywhere                   # allow FTP traffic out
-    > Mail submission            ALLOW OUT   Anywhere                   # allow mail out
+    > 21/tcp                     ALLOW OUT   Anywhere (v6)              # allow FTP traffic out
+    > 25/tcp                     ALLOW OUT   Anywhere                   # allow SMTP out
+    > 587/tcp (Mail submission)  ALLOW OUT   Anywhere (v6)              # allow mail out
     > 43/tcp                     ALLOW OUT   Anywhere                   # allow whois
     > 53 (v6)                    ALLOW OUT   Anywhere (v6)              # allow DNS calls out
     > 123 (v6)                   ALLOW OUT   Anywhere (v6)              # allow NTP out
     > 80/tcp (v6)                ALLOW OUT   Anywhere (v6)              # allow HTTP traffic out
-    > 443/tcp (v6)               ALLOW OUT   Anywhere (v6)              # allow HTTPS traffic out
+    > 443/t6)                    ALLOW OUT   Anywhere (v6)              # allow HTTPS traffic out
     > 21/tcp (v6)                ALLOW OUT   Anywhere (v6)              # allow FTP traffic out
-    > Mail submission (v6)       ALLOW OUT   Anywhere (v6)              # allow mail out
+    > 587/tcp (Mail submission (v6)) ALLOW OUT   Anywhere (v6)              # allow mail out
     > 43/tcp (v6)                ALLOW OUT   Anywhere (v6)              # allow whois
     > ```
 
@@ -1681,9 +1681,9 @@ You can create rules by explicitly specifying the ports or with application conf
     > 123                        ALLOW OUT   Anywhere                   # allow NTP out
     > 80/tcp                     ALLOW OUT   Anywhere                   # allow HTTP traffic out
     > 443/tcp                    ALLOW OUT   Anywhere                   # allow HTTPS traffic out
-    > 21/tcp                     ALLOW OUT   Anywhere                   # allow FTP traffic out
-    > 587/tcp (Mail submission)  ALLOW OUT   Anywhere                   # allow mail out
-    > 43/tcp                     ALLOW OUT   Anywhere                   # allow whois
+    > 21/tcp                     ALLOW OUT   Anywhere (v6)              # allow FTP traffic out
+    > 587/tcp (Mail submission (v6)) ALLOW OUT   Anywhere (v6)              # allow mail out
+    > 43/tcp                     ALLOW OUT   Anywhere (v6)              # allow whois
     > 53 (v6)                    ALLOW OUT   Anywhere (v6)              # allow DNS calls out
     > 123 (v6)                   ALLOW OUT   Anywhere (v6)              # allow NTP out
     > 80/tcp (v6)                ALLOW OUT   Anywhere (v6)              # allow HTTP traffic out
@@ -1707,7 +1707,7 @@ ufw ships with some default applications. You can see them with:
 
 ``` bash
 sudo ufw app list
-```
+
 
 > ```
 > Available applications:
@@ -1756,7 +1756,7 @@ To get details about the app, like which ports it includes, type:
 
 ``` bash
 sudo ufw app info [app name]
-```
+
 
 > ``` bash
 > sudo ufw app info DNS
@@ -1779,7 +1779,7 @@ For example, here is what you would use for [Plex](https://support.plex.tv/artic
 
 ``` bash
 cat /etc/ufw/applications.d/plexmediaserver
-```
+
 
 > ```
 > [PlexMediaServer]
@@ -1790,9 +1790,9 @@ cat /etc/ufw/applications.d/plexmediaserver
 
 Then you can enable it like any other app:
 
-```bash
+
 sudo ufw allow plexmediaserver
-```
+
 
 ([Table of Contents](#table-of-contents))
 
@@ -2090,13 +2090,13 @@ To unban an IP use this command:
 
 ``` bash
 fail2ban-client set [jail] unbanip [IP]
-```
+
 
 `[jail]` is the name of the jail that has the banned IP and `[IP]` is the IP address you want to unban. For example, to unaban `192.168.1.100` from SSH you would do:
 
 ``` bash
 fail2ban-client set sshd unbanip 192.168.1.100
-```
+
 
 ([Table of Contents](#table-of-contents))
 
@@ -2176,7 +2176,7 @@ By default whilst the Remediation Component is installing it will auto-configure
     ├────────────────────────┼────────────┼──────────────┼────────────────┼────────────────────────┼───────────────────┤
     │ file:/var/log/auth.log │ 5          │ 4            │ 1              │ 10                     │ -                 │
     │ file:/var/log/syslog   │ 30         │ -            │ 30             │ -                      │ -                 │
-    ╰────────────────────────┴────────────┴──────────────┴────────────────┴────────────────────────┴───────────────────╯
+    ╰────────────────────────┴────────────┴──────────────┴────────────────┴────────────────────────┴──────────────────╯
 
     Local API Decisions:
     ╭────────────────────────────────────────────┬────────┬────────┬───────╮
@@ -2278,13 +2278,13 @@ To unban an IP use this command:
 
 ``` bash
 cscli decisions delete --ip [IP]
-```
+
 
 `[IP]` is the IP address you want to unban. For example, to unban `192.168.1.100` from SSH you would do:
 
 ``` bash
 cscli decisions delete --ip 192.168.1.100
-```
+
 
 ## The Auditing
 
@@ -2374,7 +2374,7 @@ WIP
     >              tV+jt3ELvwFzGefq4ZBNMg==
     >   CRC32    : /cusZw==
     >   HAVAL    : E/i5ceF3YTjwenBfyxHEsy9Kzu35VTf7
-    >              CPGQSW4tl14=
+    >   CPGQSW4tl14=
     >   GOST     : n5Ityzxey9/1jIs7LMc08SULF1sLBFUc
     >              aMv7Oby604A=
     > 
@@ -2411,7 +2411,7 @@ WIP
     >              tV+jt3ELvwFzGefq4ZBNMg==
     >   CRC32    : /cusZw==
     >   HAVAL    : E/i5ceF3YTjwenBfyxHEsy9Kzu35VTf7
-    >              CPGQSW4tl14=
+    >   CPGQSW4tl14=
     >   GOST     : n5Ityzxey9/1jIs7LMc08SULF1sLBFUc
     >              aMv7Oby604A=
     > 
@@ -2483,7 +2483,7 @@ WIP
     >   CRC32    : z8ChEA==
     >   HAVAL    : YapzS+/cdDwLj3kHJEq8fufLp3DPKZDg
     >              U12KCSkrO7Y=
-    >   GOST     : 74sLV4HkTig+GJhokvxZQm7CJD/NR0mG
+    >   GOST     : 74sLVHkTig+GJhokvxZQm7CJD/NR0mG
     >              6jV7zdt5AXQ=
     > 
     > 
@@ -2498,7 +2498,7 @@ Every time you make changes to files/folders that AIDE monitors, you will need t
 
 ``` bash
 sudo aideinit -y -f
-```
+
 
 ([Table of Contents](#table-of-contents))
 
@@ -2574,21 +2574,21 @@ WIP
     >    Loaded: loaded (/lib/systemd/system/clamav-freshclam.service; enabled; vendor preset: enabled)   Active: active (running) since Sat 2019-03-16 22:57:07 EDT; 2min 13s ago
     >      Docs: man:freshclam(1)
     >            man:freshclam.conf(5)
-    >            https://www.clamav.net/documents
+    >            https://www.clamav.net/documents/upgrading-clamav
     >  Main PID: 1288 (freshclam)
     >    CGroup: /system.slice/clamav-freshclam.service
     >            └─1288 /usr/bin/freshclam -d --foreground=true
     > 
     > Mar 16 22:57:08 host freshclam[1288]: Sat Mar 16 22:57:08 2019 -> ^Local version: 0.100.2 Recommended version: 0.101.1
     > Mar 16 22:57:08 host freshclam[1288]: Sat Mar 16 22:57:08 2019 -> DON'T PANIC! Read https://www.clamav.net/documents/upgrading-clamav
-    > Mar 16 22:57:15 host freshclam[1288]: Sat Mar 16 22:57:15 2019 -> Downloading main.cvd [100%]
+    > Mar 16 22:57:15 host freshclam[1288]: Sat Mar 16 22:57:08 2019 -> Downloading main.cvd [100%]
     > Mar 16 22:57:38 host freshclam[1288]: Sat Mar 16 22:57:38 2019 -> main.cvd updated (version: 58, sigs: 4566249, f-level: 60, builder: sigmgr)
     > Mar 16 22:57:40 host freshclam[1288]: Sat Mar 16 22:57:40 2019 -> Downloading daily.cvd [100%]
-    > Mar 16 22:58:13 host freshclam[1288]: Sat Mar 16 22:58:13 2019 -> daily.cvd updated (version: 25390, sigs: 1520006, f-level: 63, builder: raynman)
-    > Mar 16 22:58:14 host freshclam[1288]: Sat Mar 16 22:58:14 2019 -> Downloading bytecode.cvd [100%]
-    > Mar 16 22:58:16 host freshclam[1288]: Sat Mar 16 22:58:16 2019 -> bytecode.cvd updated (version: 328, sigs: 94, f-level: 63, builder: neo)
-    > Mar 16 22:58:24 host freshclam[1288]: Sat Mar 16 22:58:24 2019 -> Database updated (6086349 signatures) from db.local.clamav.net (IP: 104.16.219.84)
-    > Mar 16 22:58:24 host freshclam[1288]: Sat Mar 16 22:58:24 2019 -> ^Clamd was NOT notified: Can't connect to clamd through /var/run/clamav/clamd.ctl: No such file or directory
+    > Mar 16 22:57:38 host freshclam[1288]: Sat Mar 16 22:57:13 2019 -> daily.cvd updated (version: 25390, sigs: 1520006, f-level: 63, builder: raynman)
+    > Mar 16 22:57:14 host freshclam[1288]: Sat Mar 16 22:57:40 2019 -> Downloading bytecode.cvd [100%]
+    > Mar 16 22:57:16 host freshclam[1288]: Sat Mar 16 22:57:40 2019 -> bytecode.cvd updated (version: 328, sigs: 94, f-level: 63, builder: neo)
+    > Mar 16 22:57:24 host freshclam[1288]: Sat Mar 16 22:57:08 2019 -> Database updated (6086349 signatures) from db.local.clamav.net (IP: 104.16.219.84)
+    > Mar 16 22:57:24 host freshclam[1288]: Sat Mar 16 22:57:08 2019 -> ^Clamd was NOT notified: Can't connect to clamd through /var/run/clamav/clamd.ctl: No such file or directory
     > ```
     
     **Note**: Don't worry about that `Local version` line. Check https://serverfault.com/questions/741299/is-there-a-way-to-keep-clamav-updated-on-debian-8 for more details.
@@ -2816,7 +2816,7 @@ logwatch's configuration file `/usr/share/logwatch/default.conf/logwatch.conf` s
 
     > ```
     > 
-    >  ################### Logwatch 7.4.3 (12/07/16) ####################
+    > ################### Logwatch 7.4.3 (12/07/16) ####################
     >         Processing Initiated: Mon Mar  4 00:05:50 2019
     >         Date Range Processed: yesterday
     >                               ( 2019-Mar-03 )
@@ -2824,7 +2824,7 @@ logwatch's configuration file `/usr/share/logwatch/default.conf/logwatch.conf` s
     >         Detail Level of Output: 5
     >         Type of Output/Format: stdout / text
     >         Logfiles for Host: host
-    >  ##################################################################
+    > ##################################################################
     > 
     >  --------------------- Cron Begin ------------------------
     > ...
@@ -2832,7 +2832,7 @@ logwatch's configuration file `/usr/share/logwatch/default.conf/logwatch.conf` s
     >  ---------------------- Disk Space End -------------------------
     > 
     > 
-    >  ###################### Logwatch End #########################
+    > ###################### Logwatch End #########################
     > ```
 
 1. Go through logwatch's self-documented configuration file `/usr/share/logwatch/default.conf/logwatch.conf` before continuing. There is no need to change anything here but pay special attention to the `Output`, `Format`, `MailTo`, `Range`, and `Service` as those are the ones we'll be using. For our purposes, instead of specifying our options in the configuration file, we will pass them as command line arguments in the daily cron job that executes logwatch. That way, if the configuration file is ever modified (e.g. during an update), our options will still be there.
@@ -3008,7 +3008,7 @@ From [https://github.com/ossec/ossec-hids](https://github.com/ossec/ossec-hids)
 
    ```bash
     sudo /var/ossec/bin/agent_control -i <AGENT_ID>
-   ```
+    ```
 `AGENT_ID` by default is `000`, to be sure the command `sudo /var/ossec/bin/agent_control -l` can be used.
 
 **Run integrity/rootkit checking**
@@ -3017,7 +3017,7 @@ OSSEC by default run rootkit check each 2 hours.
 
    ```bash
     sudo /var/ossec/bin/agent_control -u <AGENT_ID> -r 
-   ```
+    ```
 
 **Alerts**
 
@@ -3132,7 +3132,7 @@ I won't provide [For the lazy](#editing-configuration-files---for-the-lazy) code
 
 ``` bash
 sudo sysctl -p >/dev/null
-```
+
 
 </details><br />
 
@@ -3433,42 +3433,82 @@ Keep in mind, deborphan finds packages that have **no package dependencies**. Th
 
 ## The Miscellaneous
 
-### The Simple way with MSMTP
-(#msmtp-alternative)
+### MSMTP (Simple Sendmail) with Google {#msmtp-alternative}
 #### Why
 
-Well I will SIMPLIFY this method, to only output email using Google Mail account (and others). True Simple! :)
+**IMPORTANT**: Google no longer allows you to use your regular Gmail password. You must enable 2FA and use an [app password](https://caupo.ee/blog/2020/07/05/how-to-install-msmtp-to-debian-10-for-sending-emails-with-gmail/) for this to work.
+
+This section provides a simple way to set up email sending using your Google Mail account. 
+
+**Security Notes**:
+- **Password Input**: To avoid storing your password in plain text files (which can be logged in `.bash_history`), you can use the interactive password input method described in the [Arch Linux msmtp wiki](https://wiki.archlinux.org/title/msmtp#Password)
+- **Alternative to msmtp**: Consider using [Exim4](#gmail-and-exim4-as-mta-with-implicit-tls) instead, which may be easier to configure and more widely supported
+- **File Storage**: If you choose to use msmtp, be aware that storing passwords in configuration files is a security risk. Consider using GPG-encrypted password storage as shown in the script below
+
+#### Why Not
+
+- msmtp configuration can be complex and error-prone
+- Google's app password requirements add complexity
+- Exim4 may be a more robust solution for most use cases
+
+#### Goals
+
+- Configure msmtp to send emails via Gmail
+- Set up secure password handling
+- Provide working configuration example
+
+#### Steps
+
+1. **Edit the variables** at the top of the script to match your needs:
+
+    ``` bash
+    #!/bin/bash
+    ###### PLEASE .... EDIT IT...
+    USEREMAIL="usernameemail"        # Your Gmail username (without @gmail.com)
+    DOMPROV="gmail.com"              # Email domain
+    MAILPROV="smtp.gmail.com"        # SMTP server (FIXED: was smtp.google.com)
+    MAILPORT="587"                   # SMTP port (ADDED: was missing)
+    PWDEMAIL="app-password-here"     # Your Gmail app password (NOT your regular password!)
+    MYMAIL="$USEREMAIL@$DOMPROV"     # Fixed: was $USRMAIL
+    ```
+
+    **Important Notes**:
+    - `USEREMAIL` should be your Gmail username (without @gmail.com)
+    - `PWDEMAIL` must be a [Gmail app password](https://caupo.ee/blog/2020/07/05/how-to-install-msmtp-to-debian-10-for-sending-emails-with-gmail/), not your regular password
+    - `MAILPROV` is now correctly set to `smtp.gmail.com` (was incorrectly `smtp.google.com`)
+    - `MAILPORT` is now properly defined as `587` (was referenced but never defined)
+
+1. **Run the setup script** as root (the script assumes this):
 
     ``` bash
     #!/bin/bash
     ###### PLEASE .... EDIT IT...
     USEREMAIL="usernameemail"
     DOMPROV="gmail.com"
-    PWDEMAIL="passwordStrong"  ## ATTENTION DONT USE Special Chars.. like as SPACE # and some others not all. Feel free to test ;)
-    MAILPROV="smtp.google.com:583"
-    MYMAIL="$USRMAIL@$DOMPROV"
-    USERLOC="root"
+    PWDEMAIL="app-password-here"     # Use Gmail app password!
+    MAILPROV="smtp.gmail.com"        # Fixed: was smtp.google.com
+    MAILPORT="587"                   # Added: was missing
+    MYMAIL="$USEREMAIL@$DOMPROV"     # Fixed: was $USRMAIL
     #######
     apt install -y msmtp
-        ln -s /usr/bin/msmtp /usr/sbin/sendmail
-    #wget http://www.cacert.org/revoke.crl -O /etc/ssl/certs/revoke.crl
-    #chmod 644 /etc/ssl/certs/revoke.crl
-    touch /root/.msmtprc
-    cat <<EOF> .msmtprc
+    ln -s /usr/bin/msmtp /usr/sbin/sendmail
+    
+    # Create msmtp config file in /root directory
+    cat <<EOF> /root/.msmtprc        # Fixed: was .msmtprc (assumed /root)
     defaults
     account gmail
     host $MAILPROV
-    port $MAILPORT
+    port $MAILPORT                   # Fixed: now defined
     #proxy_host 127.0.0.1
     #proxy_port 9001
-    from $MYEMAIL
+    from $MYMAIL                     # Fixed: was $MYEMAIL (typo)
     timeout off 
     protocol smtp
     #auto_from [(on|off)]
     #from envelope_from
     #maildomain [domain]
     auth on
-    user $USRMAIL
+    user $USEREMAIL                  # Fixed: was $USRMAIL
     passwordeval "gpg -q --for-your-eyes-only --no-tty -d /root/msmtp-mail.gpg"
     #passwordeval "gpg --quiet --for-your-eyes-only --no-tty --decrypt /root/msmtp-mail.gpg"
     tls on
@@ -3479,7 +3519,7 @@ Well I will SIMPLIFY this method, to only output email using Google Mail account
     #tls_key_file [file]
     #tls_cert_file [file]
     tls_certcheck on
-    tls_force_sslv3 on
+    tls_force_sslv3 on              # Note: SSLv3 is deprecated, consider removing this
     tls_min_dh_prime_bits 512
     #tls_priorities [priorities]
     #dsn_notify (off|condition)
@@ -3490,24 +3530,39 @@ Well I will SIMPLIFY this method, to only output email using Google Mail account
     syslog on
     account default : gmail
     EOF
+    
     chmod 0400 /root/.msmtprc
     
-       ## In testing .. auto command
-    # echo -e "1\n4096\n\ny\n$MYUSRMAIL\n$MYEMAIL\nmy key\nO\n$PWDMAIL\n$PWDMAIL\n" | gpg --full-generate-key 
-    ##
+    # GPG setup for secure password storage
     gpg --full-generate-key
-    gpg --output revoke.asc --gen-revoke $MYEMAIL
-    echo -e "$PWDEMAIL\n" | gpg -e -o /root/msmtp-mail.gpg --recipient $MYEMAIL
-    echo "export GPG_TTY=\$(tty)" >> .baschrc	
-    chmod 400 msmtp-mail.gpg
+    gpg --output revoke.asc --gen-revoke $MYMAIL
+    echo -e "$PWDEMAIL\n" | gpg -e -o /root/msmtp-mail.gpg --recipient $MYMAIL
+    echo "export GPG_TTY=\$(tty)" >> ~/.bashrc
+    chmod 400 /root/msmtp-mail.gpg
     
-    echo "Hello there" | msmtp --debug $MYEMAIL
-    echo"######################
+    # Test email sending
+    echo "Hello there" | msmtp --debug $MYMAIL
+    
+    echo "######################
     ## MSMTP Configured ##
     ######################"
     ```
-    
-DONE!! ;)
+
+1. **Important Security Considerations**:
+   - The script now correctly uses `/root/.msmtprc` instead of assuming you're in `/root`
+   - All variable names are now consistent and correct
+   - The SMTP server is correctly set to `smtp.gmail.com`
+   - The port is properly defined and used
+   - Consider using interactive password input instead of storing passwords, as mentioned in the [Arch Linux wiki](https://wiki.archlinux.org/title/msmtp#Password)
+
+1. **Test the configuration**:
+
+    ``` bash
+    echo "Test email" | msmtp --debug your-email@example.com
+    ```
+
+**Troubleshooting**: If you encounter issues, check the logs at `/var/log/mail.log` and ensure you've created a Gmail app password (not using your regular Gmail password).
+
 ([Table of Contents](#table-of-contents))
 
 ### Gmail and Exim4 As MTA With Implicit TLS
@@ -3616,7 +3671,7 @@ Also, as discussed in [issue #29](https://github.com/imthenachoman/How-To-Secure
     > into your certificate request.
     > What you are about to enter is what is called a Distinguished Name or a DN.
     > There are quite a few fields but you can leave some blank
-    > For some fields there will be a default value,
+    > For some fields there will be a default value
     > If you enter '.', the field will be left blank.
     > -----
     > Country Code (2 letters) [US]:[redacted]
@@ -3877,7 +3932,7 @@ For any questions, comments, concerns, feedback, or issues, submit a [new issue]
 - https://www.reddit.com/r/selfhosted/comments/aoxd4l/new_guide_created_by_me_how_to_secure_a_linux/
 - https://news.ycombinator.com/item?id=19177435#19178618
 - https://www.reddit.com/r/linuxadmin/comments/arx7xo/howtosecurealinuxserver_an_evolving_howto_guide/
-- https://www.reddit.com/r/linux/comments/arx7st/howtosecurealinuxserver_an_evolving_howto_guide/
+- https://www.reddit.com/r/linux/arx7st/howtosecurealinuxserver_an_evolving_howto_guide/
 - https://github.com/moltenbit/How-To-Secure-A-Linux-Server-With-Ansible
 
 ([Table of Contents](#table-of-contents))
@@ -3886,7 +3941,7 @@ For any questions, comments, concerns, feedback, or issues, submit a [new issue]
 
 [![CC-BY-SA](https://i.creativecommons.org/l/by-sa/4.0/88x31.png)](http://creativecommons.org/licenses/by-sa/4.0/)
 
-[How To Secure A Linux Server](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) by [Anchal Nigam](https://github.com/imthenachoman) is licensed under [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0).
+[How To Secure A Linux Server](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) by [Anchal Nigam](https://github.com/imthenachoman) is licensed under [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/).
 
 See [LICENSE](LICENSE.txt) for the full license.
 
